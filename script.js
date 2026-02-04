@@ -20,8 +20,6 @@ const noResults = document.getElementById('noResults');
 // Pagination elements
 const paginationContainer = document.getElementById('paginationContainer');
 const itemsPerPageSelect = document.getElementById('itemsPerPage');
-const currentPageElement = document.getElementById('currentPage');
-const totalPagesElement = document.getElementById('totalPages');
 const showingFromElement = document.getElementById('showingFrom');
 const showingToElement = document.getElementById('showingTo');
 const totalItemsElement = document.getElementById('totalItems');
@@ -116,48 +114,36 @@ function displayProducts(products) {
             ? proxyImageUrl(validImages[0]) 
             : `https://picsum.photos/seed/${product.id}/80/80`;
         
-        // Truncate description
-        const shortDescription = product.description.length > 100 
-            ? product.description.substring(0, 100) + '...' 
-            : product.description;
-        
-        // Full description for tooltip
-        const fullDescription = escapeHtml(product.description);
-        
         return `
             <tr data-product-id="${product.id}" 
                 onclick="openProductModal(${JSON.stringify(product).replace(/"/g, '&quot;')})"
-                data-bs-toggle="tooltip" 
-                data-bs-placement="top" 
-                data-bs-html="true"
-                data-bs-title="<strong>Mô tả đầy đủ:</strong><br>${fullDescription}">
+                class="cursor-pointer">
                 <td>
-                    <span class="product-id-badge-table">#${product.id}</span>
+                    <span class="fw-bold text-slate-400">#${product.id}</span>
                 </td>
                 <td>
-                    <img src="${imageUrl}" alt="${escapeHtml(product.title)}" class="product-thumbnail" 
-                         onerror="this.src='https://picsum.photos/seed/${product.id}/80/80'">
+                    <div class="product-info-cell">
+                        <img src="${imageUrl}" alt="${escapeHtml(product.title)}" class="product-img-modern" 
+                             onerror="this.src='https://picsum.photos/seed/${product.id}/80/80'">
+                        <div>
+                            <div class="product-name-modern">${escapeHtml(product.title)}</div>
+                            <div class="text-muted small text-truncate" style="max-width: 300px;">${escapeHtml(product.description)}</div>
+                        </div>
+                    </div>
                 </td>
                 <td>
-                    <div class="product-title-table">${escapeHtml(product.title)}</div>
-                    <p class="product-description-preview">${escapeHtml(shortDescription)}</p>
+                    <span class="category-pill">${escapeHtml(product.category.name)}</span>
                 </td>
                 <td>
-                    <div class="product-price-table">$${product.price.toLocaleString()}</div>
+                    <div class="price-text">$${product.price.toLocaleString()}</div>
                 </td>
                 <td>
-                    <span class="category-badge-table">
-                        <i class="bi bi-tag-fill"></i>
-                        ${escapeHtml(product.category.name)}
-                    </span>
-                </td>
-                <td>
-                    <div class="action-buttons">
-                        <button class="action-btn action-btn-view" onclick="event.stopPropagation(); openProductModal(${JSON.stringify(product).replace(/"/g, '&quot;')})">
-                            <i class="bi bi-eye"></i>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button class="btn-action-icon" title="Xem chi tiết" onclick="event.stopPropagation(); openProductModal(${JSON.stringify(product).replace(/"/g, '&quot;')})">
+                            <i data-lucide="eye" size="16"></i>
                         </button>
-                        <button class="action-btn action-btn-edit" onclick="event.stopPropagation(); openProductModal(${JSON.stringify(product).replace(/"/g, '&quot;')}); setTimeout(() => document.getElementById('editBtn').click(), 500)">
-                            <i class="bi bi-pencil"></i>
+                        <button class="btn-action-icon" title="Chỉnh sửa" onclick="event.stopPropagation(); openProductModal(${JSON.stringify(product).replace(/"/g, '&quot;')}); setTimeout(() => document.getElementById('editBtn').click(), 500)">
+                            <i data-lucide="edit-3" size="16"></i>
                         </button>
                     </div>
                 </td>
@@ -165,7 +151,12 @@ function displayProducts(products) {
         `;
     }).join('');
     
-    // Initialize Bootstrap tooltips
+    // Refresh Lucide Icons
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+    
+    // Initialize Bootstrap tooltips if needed
     initializeTooltips();
 }
 
@@ -254,6 +245,7 @@ function proxyImageUrl(url) {
  */
 function updateProductCount(count) {
     totalProductsElement.textContent = count;
+    // Re-initialize Lucide for the newly updated element if it has icons (though this one doesn't)
 }
 
 /**
@@ -415,6 +407,7 @@ function updateSortIndicator() {
     if (currentSort) {
         activeSortText.textContent = currentSort.label;
         activeSortIndicator.classList.remove('d-none');
+        if (window.lucide) lucide.createIcons();
     } else {
         activeSortIndicator.classList.add('d-none');
     }
@@ -520,13 +513,17 @@ function showExportSuccess(count) {
     const message = document.createElement('div');
     message.className = 'alert alert-success export-success-message';
     message.innerHTML = `
-        <i class="bi bi-check-circle-fill me-2"></i>
-        <strong>Export thành công!</strong> Đã xuất ${count} sản phẩm ra file CSV.
+        <div class="d-flex align-items-center gap-2">
+            <i data-lucide="check-circle" size="18"></i>
+            <div><strong>Export thành công!</strong> Đã xuất ${count} sản phẩm ra file CSV.</div>
+        </div>
     `;
     
     // Insert at top of main content
-    const main = document.querySelector('main');
+    const main = document.querySelector('.content-area');
     main.insertBefore(message, main.firstChild);
+    
+    if (window.lucide) lucide.createIcons();
     
     // Auto remove after 3 seconds
     setTimeout(() => {
@@ -726,11 +723,14 @@ function showUpdateSuccess() {
     const message = document.createElement('div');
     message.className = 'alert alert-success export-success-message';
     message.innerHTML = `
-        <i class="bi bi-check-circle-fill me-2"></i>
-        <strong>Cập nhật thành công!</strong> Sản phẩm đã được cập nhật.
+        <div class="d-flex align-items-center gap-2">
+            <i data-lucide="check-circle" size="18"></i>
+            <div><strong>Cập nhật thành công!</strong> Sản phẩm đã được cập nhật.</div>
+        </div>
     `;
     
     document.body.appendChild(message);
+    if (window.lucide) lucide.createIcons();
     
     setTimeout(() => {
         message.style.opacity = '0';
@@ -898,11 +898,14 @@ function showCreateSuccess(product) {
     const message = document.createElement('div');
     message.className = 'alert alert-success export-success-message';
     message.innerHTML = `
-        <i class="bi bi-check-circle-fill me-2"></i>
-        <strong>Tạo thành công!</strong> Sản phẩm "${escapeHtml(product.title)}" đã được tạo.
+        <div class="d-flex align-items-center gap-2">
+            <i data-lucide="check-circle" size="18"></i>
+            <div><strong>Tạo thành công!</strong> Sản phẩm "${escapeHtml(product.title)}" đã được tạo.</div>
+        </div>
     `;
     
     document.body.appendChild(message);
+    if (window.lucide) lucide.createIcons();
     
     setTimeout(() => {
         message.style.opacity = '0';
@@ -966,17 +969,15 @@ function updatePaginationUI() {
     }
     
     // Update page info
-    currentPageElement.textContent = currentPage;
-    totalPagesElement.textContent = totalPages;
+    totalItemsElement.textContent = filteredProducts.length;
     showingFromElement.textContent = startIndex;
     showingToElement.textContent = endIndex;
-    totalItemsElement.textContent = filteredProducts.length;
     
     // Update navigation buttons
-    firstPageBtn.classList.toggle('disabled', currentPage === 1);
-    prevPageBtn.classList.toggle('disabled', currentPage === 1);
-    nextPageBtn.classList.toggle('disabled', currentPage === totalPages);
-    lastPageBtn.classList.toggle('disabled', currentPage === totalPages);
+    if (firstPageBtn) firstPageBtn.disabled = (currentPage === 1);
+    if (prevPageBtn) prevPageBtn.disabled = (currentPage === 1);
+    if (nextPageBtn) nextPageBtn.disabled = (currentPage === totalPages);
+    if (lastPageBtn) lastPageBtn.disabled = (currentPage === totalPages);
     
     // Render page numbers
     renderPageNumbers(totalPages);
@@ -992,22 +993,16 @@ function renderPageNumbers(totalPages) {
     let startPage = Math.max(1, currentPage - 2);
     let endPage = Math.min(totalPages, startPage + 4);
     
-    // Adjust if we're near the end
     if (endPage - startPage < 4) {
         startPage = Math.max(1, endPage - 4);
     }
     
     for (let i = startPage; i <= endPage; i++) {
-        const li = document.createElement('li');
-        li.className = `page-item ${i === currentPage ? 'active' : ''}`;
-        
         const button = document.createElement('button');
-        button.className = 'page-link';
+        button.className = `page-btn ${i === currentPage ? 'active' : ''}`;
         button.textContent = i;
         button.addEventListener('click', () => goToPage(i));
-        
-        li.appendChild(button);
-        pageNumbersContainer.appendChild(li);
+        pageNumbersContainer.appendChild(button);
     }
 }
 
@@ -1069,10 +1064,10 @@ function initPagination() {
     });
     
     // Navigation buttons
-    firstPageBtn.querySelector('.page-link').addEventListener('click', goToFirstPage);
-    prevPageBtn.querySelector('.page-link').addEventListener('click', goToPrevPage);
-    nextPageBtn.querySelector('.page-link').addEventListener('click', goToNextPage);
-    lastPageBtn.querySelector('.page-link').addEventListener('click', goToLastPage);
+    if (firstPageBtn) firstPageBtn.addEventListener('click', goToFirstPage);
+    if (prevPageBtn) prevPageBtn.addEventListener('click', goToPrevPage);
+    if (nextPageBtn) nextPageBtn.addEventListener('click', goToNextPage);
+    if (lastPageBtn) lastPageBtn.addEventListener('click', goToLastPage);
 }
 
 /**
