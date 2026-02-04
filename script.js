@@ -114,10 +114,17 @@ function displayProducts(products) {
             ? proxyImageUrl(validImages[0]) 
             : `https://picsum.photos/seed/${product.id}/80/80`;
         
+        // Escape HTML for tooltip
+        const fullDescription = escapeHtml(product.description);
+        
         return `
             <tr data-product-id="${product.id}" 
                 onclick="openProductModal(${JSON.stringify(product).replace(/"/g, '&quot;')})"
-                class="cursor-pointer">
+                class="cursor-pointer"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                data-bs-html="true"
+                title="<div class='text-start'><strong>Mô tả:</strong><br>${fullDescription}</div>">
                 <td>
                     <span class="fw-bold text-slate-400">#${product.id}</span>
                 </td>
@@ -156,7 +163,7 @@ function displayProducts(products) {
         lucide.createIcons();
     }
     
-    // Initialize Bootstrap tooltips if needed
+    // Initialize Bootstrap tooltips
     initializeTooltips();
 }
 

@@ -463,6 +463,24 @@ body {
 /* Utils */
 .d-none { display: none !important; }
 
+/* Tooltip Styling */
+.tooltip {
+    font-size: 0.875rem;
+}
+
+.tooltip-inner {
+    max-width: 400px;
+    text-align: left;
+    background-color: var(--slate-900);
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    box-shadow: var(--shadow-lg);
+}
+
+.tooltip-arrow::before {
+    border-top-color: var(--slate-900) !important;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
     .sidebar { width: 80px; padding: 1rem 0.5rem; }
